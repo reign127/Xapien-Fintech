@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Xapien - Financial Services</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+        
+        :root {
+            --primary-blue: #2B5A8E;
+            --primary-dark: #1A3A5C;
+            --accent-gold: #F4C542;
+            --bg-light: #F8F9FB;
+            --bg-white: #FFFFFF;
+            --text-primary: #1A1A1A;
+            --text-secondary: #666666;
+            --border-light: #E5E7EB;
+            --success-green: #10B981;
+            --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideInLeft 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            padding: 32px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-white);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo-text {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--bg-white);
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-content {
+            padding: 24px;
+            flex: 1;
+        }
+
+        .section-title {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--accent-gold);
+            border-radius: 2px;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 2px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-white);
+            border-color: var(--primary-blue);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .nav-item.active {
+            background: var(--primary-blue);
+            color: var(--bg-white);
+            box-shadow: var(--shadow-medium);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            padding: 40px;
+            overflow-y: auto;
+            animation: fadeInUp 0.6s ease-out 0.2s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .document-header {
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 3px solid var(--bg-light);
+        }
+
+        .document-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .document-title {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .balance-sheet {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .balance-section {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .section-heading {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .balance-table {
+            width: 100%;
+        }
+
+        .balance-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .balance-row:last-child {
+            border-bottom: none;
+        }
+
+        .balance-row:hover {
+            padding-left: 8px;
+            background: linear-gradient(90deg, rgba(43, 90, 142, 0.05) 0%, transparent 100%);
+        }
+
+        .balance-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .balance-value {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary-blue);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .balance-row.total {
+            margin-top: 12px;
+            padding-top: 20px;
+            border-top: 3px solid var(--primary-blue);
+            border-bottom: none;
+        }
+
+        .balance-row.total .balance-label {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .balance-row.total .balance-value {
+            font-size: 20px;
+            color: var(--success-green);
+        }
+
+        .balance-check {
+            margin-top: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border-radius: 12px;
+            border: 2px solid var(--success-green);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: successPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes successPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+
+        .check-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--success-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .check-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--success-green);
+        }
+
+        /* Service Cards */
+        .service-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .service-card {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid var(--accent-gold);
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .service-card-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        .service-card-title {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .service-card-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .service-card-price {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px solid var(--border-light);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        /* Info List */
+        .info-list {
+            list-style: none;
+            margin-top: 24px;
+        }
+
+        .info-list li {
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .info-list li::before {
+            content: '✓';
+            color: var(--success-green);
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            margin-top: 40px;
+            padding: 24px;
+            background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-white) 100%);
+            border-radius: 12px;
+            border: 2px solid var(--border-light);
+        }
+
+        .contact-name {
+            font-family: 'Fraunces', Georgia, serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .contact-item:hover {
+            color: var(--primary-blue);
+            transform: translateX(4px);
+        }
+
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gold);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* Chat Interface */
+        .chat-interface {
+            margin-top: 40px;
+            border-top: 2px solid var(--bg-light);
+            padding-top: 32px;
+        }
+
+        .chat-greeting {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 20px 20px 20px 4px;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-medium);
+            animation: slideInRight 0.5s ease-out;
+            display: inline-block;
+            max-width: 80%;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 15px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            background: var(--bg-light);
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: var(--bg-white);
+            box-shadow: 0 0 0 4px rgba(43, 90, 142, 0.1);
+        }
+
+        .chat-send {
+            padding: 16px 28px;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 15px;
+        }
+
+        .chat-send:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .chat-send:active {
+            transform: scale(0.98);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+
+            .service-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .app-container {
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .sidebar-content {
+                padding: 16px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .document-title {
+                font-size: 32px;
+            }
+
+            .chat-greeting {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">X</div>
+                    <div class="logo-text">Xapien</div>
+                </div>
+            </div>
+            <div class="sidebar-content">
+                <h2 class="section-title">Financial Services</h2>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="audit">Audit Services</li>
+                    <li class="nav-item" data-section="tax">Tax Advisory</li>
+                    <li class="nav-item" data-section="software">Accounting Software</li>
+                    <li class="nav-item" data-section="bookkeeping">Bookkeeping</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Audit Services Section -->
+            <div class="content-section active" id="audit">
+                <div class="document-header">
+                    <div class="document-label">Sample Document</div>
+                    <h1 class="document-title">Balance Sheet</h1>
+                </div>
+
+                <div class="balance-sheet">
+                    <!-- Assets Section -->
+                    <div class="balance-section">
+                        <h2 class="section-heading">Assets</h2>
+                        <div class="balance-table">
+                            <div class="balance-row">
+                                <span class="balance-label">Current Assets</span>
+                                <span class="balance-value">200,000</span>
+                            </div>
+                            <div class="balance-row">
+                                <span class="balance-label">Non-Current Assets</span>
+                                <span class="balance-value">300,000</span>
+                            </div>
+                            <div class="balance-row total">
+                                <span class="balance-label">Total Assets</span>
+                                <span class="balance-value">500,000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Liabilities and Equity Section -->
+                    <div class="balance-section">
+                        <h2 class="section-heading">Liabilities and Equity</h2>
+                        <div class="balance-table">
+                            <div class="balance-row">
+                                <span class="balance-label">Current Liabilities</span>
+                                <span class="balance-value">80,000</span>
+                            </div>
+                            <div class="balance-row">
+                                <span class="balance-label">Non-Current Liabilities</span>
+                                <span class="balance-value">120,000</span>
+                            </div>
+                            <div class="balance-row">
+                                <span class="balance-label">Equity</span>
+                                <span class="balance-value">300,000</span>
+                            </div>
+                            <div class="balance-row total">
+                                <span class="balance-label">Total Liabilities & Equity</span>
+                                <span class="balance-value">500,000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Balance Check -->
+                    <div class="balance-check">
+                        <div class="check-icon">✓</div>
+                        <div class="check-text">Balance Sheet is balanced: Assets = Liabilities + Equity (500,000)</div>
+                    </div>
+                </div>
+
+                <!-- Contact Section -->
+                <div class="contact-section">
+                    <div class="contact-name">John Smith - Lead Auditor</div>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <div class="contact-icon">📧</div>
+                            <span>john.smith@xapien.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">📞</div>
+                            <span>555-1234</span>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">☎️</div>
+                            <span>555-1254</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Interface -->
+                <div class="chat-interface">
+                    <div class="chat-greeting">
+                        Hello! How can I assist you with audit services today?
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" placeholder="Type a message...">
+                        <button class="chat-send">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tax Advisory Section -->
+            <div class="content-section" id="tax">
+                <div class="document-header">
+                    <div class="document-label">Tax Services</div>
+                    <h1 class="document-title">Tax Advisory</h1>
+                </div>
+
+                <div class="service-cards">
+                    <div class="service-card">
+                        <div class="service-card-icon">📊</div>
+                        <h3 class="service-card-title">Tax Planning</h3>
+                        <p class="service-card-desc">Strategic tax planning to minimize liabilities and maximize savings for your business.</p>
+                        <div class="service-card-price">₱25,000/mo</div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-icon">📝</div>
+                        <h3 class="service-card-title">Tax Compliance</h3>
+                        <p class="service-card-desc">Ensure full compliance with BIR requirements and avoid penalties.</p>
+                        <div class="service-card-price">₱15,000/mo</div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-icon">💼</div>
+                        <h3 class="service-card-title">Tax Consultation</h3>
+                        <p class="service-card-desc">Expert advice on complex tax issues and optimization strategies.</p>
+                        <div class="service-card-price">₱5,000/hr</div>
+                    </div>
+                </div>
+
+                <div class="balance-section" style="margin-top: 32px;">
+                    <h2 class="section-heading">What We Offer</h2>
+                    <ul class="info-list">
+                        <li>Annual income tax return preparation and filing</li>
+                        <li>Quarterly tax compliance monitoring</li>
+                        <li>VAT registration and compliance</li>
+                        <li>Withholding tax computation and filing</li>
+                        <li>Tax audit representation</li>
+                        <li>Transfer pricing documentation</li>
+                    </ul>
+                </div>
+
+                <div class="contact-section">
+                    <div class="contact-name">Maria Garcia - Tax Advisor</div>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <div class="contact-icon">📧</div>
+                            <span>maria.garcia@xapien.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">📞</div>
+                            <span>555-2345</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-interface">
+                    <div class="chat-greeting">
+                        Hello! Need help with tax advisory? I'm here to assist!
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" placeholder="Type a message...">
+                        <button class="chat-send">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accounting Software Section -->
+            <div class="content-section" id="software">
+                <div class="document-header">
+                    <div class="document-label">Software Solutions</div>
+                    <h1 class="document-title">Accounting Software</h1>
+                </div>
+
+                <div class="service-cards">
+                    <div class="service-card">
+                        <div class="service-card-icon">💻</div>
+                        <h3 class="service-card-title">Cloud Accounting</h3>
+                        <p class="service-card-desc">Access your financial data anywhere with our secure cloud-based platform.</p>
+                        <div class="service-card-price">₱3,500/mo</div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-icon">📱</div>
+                        <h3 class="service-card-title">Mobile App</h3>
+                        <p class="service-card-desc">Manage finances on-the-go with our iOS and Android applications.</p>
+                        <div class="service-card-price">₱2,000/mo</div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-icon">🔧</div>
+                        <h3 class="service-card-title">Custom Integration</h3>
+                        <p class="service-card-desc">Connect with your existing business systems seamlessly.</p>
+                        <div class="service-card-price">₱50,000</div>
+                    </div>
+                </div>
+
+                <div class="balance-section" style="margin-top: 32px;">
+                    <h2 class="section-heading">Key Features</h2>
+                    <ul class="info-list">
+                        <li>Real-time financial reporting and dashboards</li>
+                        <li>Automated bank reconciliation</li>
+                        <li>Invoice and billing management</li>
+                        <li>Expense tracking and approval workflow</li>
+                        <li>Multi-currency support</li>
+                        <li>Inventory management integration</li>
+                        <li>Payroll processing module</li>
+                        <li>BIR-compliant reporting</li>
+                    </ul>
+                </div>
+
+                <div class="contact-section">
+                    <div class="contact-name">Robert Chen - Solutions Architect</div>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <div class="contact-icon">📧</div>
+                            <span>robert.chen@xapien.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">📞</div>
+                            <span>555-3456</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-interface">
+                    <div class="chat-greeting">
+                        Hello! Interested in our accounting software? Let me show you around!
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" placeholder="Type a message...">
+                        <button class="chat-send">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookkeeping Section -->
+            <div class="content-section" id="bookkeeping">
+                <div class="document-header">
+                    <div class="document-label">Financial Records</div>
+                    <h1 class="document-title">Bookkeeping Services</h1>
+                </div>
+
+                <div class="service-cards">
+                    <div class="service-card">
+                        <div class="service-card-icon">📚</div>
+                        <h3 class="service-card-title">Full-Service Bookkeeping</h3>
+                        <p class="service-card-desc">Complete bookkeeping services from data entry to financial reports.</p>
+                        <div class="service-card-price">₱20,000/mo</div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-icon">🧾</div>
+                        <h3 class="service-card-title">Accounts Payable/Receivable</h3>
+                        <p class="service-card-desc">Manage your vendor bills and customer invoices efficiently.</p>
+                        <div class="service-card-price">₱12,000/mo</div>
+                    </div>
+                    <div class="service-card">
+                        <div class="service-card-icon">💰</div>
+                        <h3 class="service-card-title">Payroll Services</h3>
+                        <p class="service-card-desc">Accurate and timely payroll processing with compliance assurance.</p>
+                        <div class="service-card-price">₱8,000/mo</div>
+                    </div>
+                </div>
+
+                <div class="balance-section" style="margin-top: 32px;">
+                    <h2 class="section-heading">Our Process</h2>
+                    <ul class="info-list">
+                        <li>Daily transaction recording and categorization</li>
+                        <li>Bank and credit card reconciliation</li>
+                        <li>Monthly financial statement preparation</li>
+                        <li>Cash flow monitoring and reporting</li>
+                        <li>Budget vs. actual analysis</li>
+                        <li>Year-end closing and preparation</li>
+                        <li>Document management and filing</li>
+                        <li>Regular financial review meetings</li>
+                    </ul>
+                </div>
+
+                <div class="contact-section">
+                    <div class="contact-name">Sarah Lee - Bookkeeping Manager</div>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <div class="contact-icon">📧</div>
+                            <span>sarah.lee@xapien.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">📞</div>
+                            <span>555-4567</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-interface">
+                    <div class="chat-greeting">
+                        Hello! Looking for bookkeeping services? I'm here to help!
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" placeholder="Type a message...">
+                        <button class="chat-send">Send</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // Remove active class from all nav items
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Hide all content sections
+                    contentSections.forEach(section => section.classList.remove('active'));
+                    
+                    // Show corresponding content section
+                    const sectionId = this.getAttribute('data-section');
+                    const targetSection = document.getElementById(sectionId);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                    }
+                });
+            });
+
+            // Chat send functionality
+            const chatSendButtons = document.querySelectorAll('.chat-send');
+            chatSendButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const input = this.previousElementSibling;
+                    if (input && input.value.trim()) {
+                        alert('Message sent: ' + input.value);
+                        input.value = '';
+                    }
+                });
+            });
+
+            // Enter key to send
+            const chatInputs = document.querySelectorAll('.chat-input');
+            chatInputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && this.value.trim()) {
+                        alert('Message sent: ' + this.value);
+                        this.value = '';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
